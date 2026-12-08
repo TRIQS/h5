@@ -28,8 +28,8 @@ jobs:
         include:
           - { os: ubuntu-24.04, cxx: clang++-20, clang_cxx: clang++-20 }
           - { os: ubuntu-24.04, cxx: g++-14, clang_cxx: clang++-20 }
-          - { os: macos-15, cxx: clang++, clang_cxx: clang++ }
-          - { os: macos-15, cxx: g++, clang_cxx: clang++ }
+          - { os: macos-26, cxx: clang++, clang_cxx: clang++ }
+          - { os: macos-26, cxx: g++, clang_cxx: clang++ }
 
     runs-on: ${{ matrix.os }}
 
@@ -116,7 +116,7 @@ jobs:
 
     - name: Build h5
       env:
-        BUILD_DOXYGEN_DOCS: ${{ matrix.os == 'macos-15' && matrix.cxx == 'clang++' && 'ON' || 'OFF' }}
+        BUILD_DOXYGEN_DOCS: ${{ matrix.os == 'macos-26' && matrix.cxx == 'clang++' && 'ON' || 'OFF' }}
       run: |
         cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=$HOME/install -DBuild_Documentation=$BUILD_DOXYGEN_DOCS
         cmake --build build --verbose
@@ -139,7 +139,7 @@ jobs:
         key: ccache-${{ matrix.os }}-${{ matrix.cxx }}-${{ github.run_id }}-${{ github.run_attempt }}
 
     - name: Deploy documentation
-      if: matrix.os == 'macos-15' && matrix.cxx == 'clang++' && github.ref == 'refs/heads/unstable'
+      if: matrix.os == 'macos-26' && matrix.cxx == 'clang++' && github.ref == 'refs/heads/unstable'
       uses: JamesIves/github-pages-deploy-action@v4
       with:
         folder: build/doc/html

@@ -22,6 +22,9 @@ cmake_policy(VERSION ${CMAKE_VERSION})
 project(h5 VERSION 2.0.0 LANGUAGES CXX)
 get_directory_property(IS_SUBPROJECT PARENT_DIRECTORY)
 
+# version displayed in the documentation
+set(BRANCH_FOR_DOC unstable)
+
 # Get the git hash & print status
 find_package(Git)
 execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse HEAD
@@ -138,6 +141,8 @@ include(GNUInstallDirs)
 
 # #############
 # Build Project
+# Python detection is handled by the c2py dependency (resolved first in deps/), which
+# exposes Python_EXECUTABLE, PYTHON_LIB_DEST_ROOT and PYTHON_MODULE_EXT for the stack.
 
 # Find / Build dependencies
 add_subdirectory(deps)

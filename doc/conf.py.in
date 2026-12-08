@@ -48,7 +48,7 @@ autosummary_generate = True
 autosummary_imported_members = False
 
 project = '@PROJECT_NAME@'
-version = '@PROJECT_VERSION@'
+version = '@BRANCH_FOR_DOC@'
 
 # this makes the current project version available as var in every rst file
 rst_epilog = """
