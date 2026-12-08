@@ -62,35 +62,6 @@ namespace h5 {
       std::string name;
     };
 
-    // table of HDF5 datatypes and their names
-    std::vector<h5_name_t> h5_name_table; // NOLINT (global variable is in an unnamed namespace)
-
-    // initialize the table of HDF5 datatypes and their names
-    void init_h5_name_table() {
-      h5_name_table = std::vector<h5_name_t>{
-         {hdf5_type<char>(), H5_AS_STRING(char)},
-         {hdf5_type<signed char>(), H5_AS_STRING(signed char)},
-         {hdf5_type<unsigned char>(), H5_AS_STRING(unsigned char)},
-         {hdf5_type<bool>(), H5_AS_STRING(bool)},
-         {hdf5_type<short>(), H5_AS_STRING(short)},
-         {hdf5_type<unsigned short>(), H5_AS_STRING(unsigned short)},
-         {hdf5_type<int>(), H5_AS_STRING(int)},
-         {hdf5_type<unsigned int>(), H5_AS_STRING(unsigned int)},
-         {hdf5_type<long>(), H5_AS_STRING(long)},
-         {hdf5_type<unsigned long>(), H5_AS_STRING(unsigned long)},
-         {hdf5_type<long long>(), H5_AS_STRING(long long)},
-         {hdf5_type<unsigned long long>(), H5_AS_STRING(unsigned long long)},
-         {hdf5_type<float>(), H5_AS_STRING(float)},
-         {hdf5_type<double>(), H5_AS_STRING(double)},
-         {hdf5_type<long double>(), H5_AS_STRING(long double)},
-         {hdf5_type<std::complex<float>>(), H5_AS_STRING(std::complex<float>)},
-         {hdf5_type<std::complex<double>>(), H5_AS_STRING(std::complex<double>)},
-         {hdf5_type<std::complex<long double>>(), H5_AS_STRING(std::complex<long double>)},
-         {hdf5_type<std::string>(), H5_AS_STRING(std::string)},
-         {hdf5_type<dcplx_t>(), "Complex Compound Datatype"} //
-      };
-    }
-
   } // namespace
 
   object object::from_borrowed(hid_t id) {
@@ -182,15 +153,33 @@ namespace h5 {
   } // namespace detail
 
   std::string get_name_of_h5_type(datatype dt) {
-    // initialize name table if it has not been done yet
-    if (h5_name_table.empty()) init_h5_name_table();
-
-    // find name in table
-    auto _end = h5_name_table.end();
-    auto pos  = std::find_if(h5_name_table.begin(), _end, [dt](auto const &x) { return hdf5_type_equal(dt, x.hdf5_type); });
+    // function-local static, so it is destroyed before HDF5 shuts down at exit
+    static std::vector<h5_name_t> const table{
+       {hdf5_type<char>(), H5_AS_STRING(char)},
+       {hdf5_type<signed char>(), H5_AS_STRING(signed char)},
+       {hdf5_type<unsigned char>(), H5_AS_STRING(unsigned char)},
+       {hdf5_type<bool>(), H5_AS_STRING(bool)},
+       {hdf5_type<short>(), H5_AS_STRING(short)},
+       {hdf5_type<unsigned short>(), H5_AS_STRING(unsigned short)},
+       {hdf5_type<int>(), H5_AS_STRING(int)},
+       {hdf5_type<unsigned int>(), H5_AS_STRING(unsigned int)},
+       {hdf5_type<long>(), H5_AS_STRING(long)},
+       {hdf5_type<unsigned long>(), H5_AS_STRING(unsigned long)},
+       {hdf5_type<long long>(), H5_AS_STRING(long long)},
+       {hdf5_type<unsigned long long>(), H5_AS_STRING(unsigned long long)},
+       {hdf5_type<float>(), H5_AS_STRING(float)},
+       {hdf5_type<double>(), H5_AS_STRING(double)},
+       {hdf5_type<long double>(), H5_AS_STRING(long double)},
+       {hdf5_type<std::complex<float>>(), H5_AS_STRING(std::complex<float>)},
+       {hdf5_type<std::complex<double>>(), H5_AS_STRING(std::complex<double>)},
+       {hdf5_type<std::complex<long double>>(), H5_AS_STRING(std::complex<long double>)},
+       {hdf5_type<std::string>(), H5_AS_STRING(std::string)},
+       {hdf5_type<dcplx_t>(), "Complex Compound Datatype"} //
+    };
 
     // return name if found, otherwise throw an exception
-    if (pos == _end) throw std::logic_error("Error in h5::get_name_of_h5_type: datatype not supported");
+    auto pos = std::ranges::find_if(table, [dt](auto const &x) { return hdf5_type_equal(dt, x.hdf5_type); });
+    if (pos == table.end()) throw std::logic_error("Error in h5::get_name_of_h5_type: datatype not supported");
     return pos->name;
   }
 
